@@ -1199,31 +1199,43 @@
     padding-right: 0 !important;
   }
   .app-header {
-    padding: 8px 24px !important;
+    padding: 10px 28px !important;
+    background: #087f78 !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+  }
+  .app-header .brand-name,
+  .app-header .brand-tagline {
+    color: #ffffff !important;
+  }
+  .header-actions {
+    gap: 14px !important;
   }
   .header-actions .dock-button,
-  .header-actions .compact-control {
-    padding: 6px 12px !important;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    min-height: 36px !important;
-    font-size: 13px !important;
-    gap: 6px;
+  .header-actions .compact-control,
+  .header-actions .dock-button.mic-button {
+    padding: 4px 6px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    min-height: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
   }
   .header-actions .dock-icon,
   .header-actions .compact-icon {
-    font-size: 16px !important;
+    display: none !important;
   }
   .header-actions .dock-button:hover,
-  .header-actions .compact-control:hover {
-    background: #eef5f8;
+  .header-actions .compact-control:hover,
+  .header-actions .dock-button.mic-button:hover {
+    opacity: 0.8;
+    background: transparent !important;
   }
-  .header-actions .dock-button.mic-button {
-    background: var(--brand);
-    color: #fff;
-    padding: 6px 12px !important;
-    border-radius: 10px;
+  #screen {
+    padding-top: 28px !important;
+    padding-bottom: 28px !important;
   }
   .screen-head {
     justify-content: flex-start !important;
@@ -1246,9 +1258,9 @@
   .progress {
     display: flex !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    justify-content: center !important;
     width: 100% !important;
-    padding: 10px 24px !important;
+    padding: 12px 24px !important;
     min-height: 0 !important;
     gap: 0 !important;
     border-top: 1px solid #e4edf2;
@@ -1293,9 +1305,9 @@
     font-weight: 600;
   }
   .progress-line {
-    flex: 1;
+    flex: 0 0 48px;
     height: 3px;
-    margin: 0 12px;
+    margin: 0 10px;
     background: #e2e8f0;
     border-radius: 999px;
   }
