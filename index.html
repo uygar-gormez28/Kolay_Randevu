@@ -1314,6 +1314,50 @@
   .progress-step.is-done + .progress-line {
     background: #087f78;
   }
+  @media (max-width: 768px) {
+    .app-header {
+      padding: 10px 14px !important;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-actions {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 8px 12px !important;
+      justify-content: flex-start;
+    }
+    .header-actions .dock-button,
+    .header-actions .compact-control,
+    .header-actions .dock-button.mic-button {
+      font-size: 12px !important;
+      padding: 2px 4px !important;
+    }
+    #screen {
+      padding: 16px 14px !important;
+    }
+    .progress {
+      padding: 8px 10px !important;
+      justify-content: space-between !important;
+      overflow-x: auto;
+    }
+    .progress-step {
+      gap: 4px;
+      padding: 2px !important;
+    }
+    .progress-step .step-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+    }
+    .progress-step .step-label {
+      font-size: 11px;
+    }
+    .progress-line {
+      flex: 0 0 14px;
+      margin: 0 4px;
+      height: 2px;
+    }
+  }
   </style>
 </head>
 <body>
