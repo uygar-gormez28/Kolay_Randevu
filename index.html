@@ -1,0 +1,2350 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087f78">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kolay Randevu">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>Kolay Randevu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #12304a;
+      --muted: #587086;
+      --brand: #087f78;
+      --brand-dark: #05645f;
+      --brand-soft: #e8f7f4;
+      --blue: #2463d4;
+      --blue-soft: #eaf1ff;
+      --green: #16864c;
+      --green-soft: #e5f7ec;
+      --red: #c23843;
+      --red-soft: #fff0f1;
+      --amber: #a65e05;
+      --amber-soft: #fff5dd;
+      --surface: #ffffff;
+      --canvas: #f1f8f8;
+      --line: #d8e7e8;
+      --shadow: 0 16px 42px rgba(15, 69, 84, .12);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --tap: 68px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(44, 184, 172, .13), transparent 29%),
+        radial-gradient(circle at 94% 15%, rgba(47, 110, 217, .09), transparent 27%),
+        var(--canvas);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 5px solid rgba(255, 187, 42, .95);
+      outline-offset: 4px;
+    }
+
+    button:disabled { cursor: default; opacity: .58; }
+
+    .app-shell {
+      width: min(100%, 1440px);
+      height: 100dvh;
+      min-height: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      background: rgba(255, 255, 255, .48);
+      box-shadow: 0 0 80px rgba(14, 73, 84, .08);
+    }
+
+    .app-header {
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 13px clamp(18px, 3vw, 42px);
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 7px 10px rgba(8, 127, 120, .18));
+    }
+
+    .brand-copy { min-width: 0; }
+
+    .brand-name {
+      display: block;
+      margin: 0;
+      color: var(--brand-dark);
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+    }
+
+    .brand-tagline {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .compact-control {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 15px;
+      border: 2px solid var(--line);
+      border-radius: 17px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(15, 69, 84, .07);
+    }
+
+    .compact-control[aria-pressed="true"] {
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border-color: #78c9c0;
+    }
+
+    .compact-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      font-size: 1.45rem;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 9px clamp(16px, 3vw, 42px);
+      background: rgba(249, 253, 253, .96);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress-step {
+      min-width: 0;
+      min-height: 49px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 10px;
+      color: #708397;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .progress-step .step-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: #e8eff0;
+      font-size: 1.15rem;
+    }
+
+    .progress-step.is-done { color: var(--brand-dark); }
+
+    .progress-step.is-done .step-icon {
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .progress-step.is-current {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: #b9cff8;
+    }
+
+    .progress-step.is-current .step-icon {
+      color: #fff;
+      background: var(--blue);
+      box-shadow: 0 6px 14px rgba(36, 99, 212, .24);
+    }
+
+    #screen {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: clamp(18px, 3vh, 34px) clamp(18px, 4vw, 56px) 28px;
+      scrollbar-gutter: stable;
+    }
+
+    .screen-wrap {
+      width: min(100%, 1280px);
+      margin: 0 auto;
+      animation: screen-in .28s ease both;
+    }
+
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .heading-copy { min-width: 0; }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: clamp(1.8rem, 3.6vw, 3.1rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    h1[tabindex="-1"]:focus { outline: none; }
+
+    .lead {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.8vw, 1.24rem);
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    .prompt-orb {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 24px;
+      color: #fff;
+      background: linear-gradient(145deg, #169b90, #087f78);
+      box-shadow: 0 15px 28px rgba(8, 127, 120, .23);
+      font-size: 2rem;
+    }
+
+    .selection-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      margin-top: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border: 1px solid #9ddbd4;
+      font-weight: 800;
+    }
+
+    .home-layout {
+      min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(300px, .9fr) minmax(360px, 1.1fr);
+      gap: clamp(24px, 5vw, 68px);
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .welcome-copy h1 { max-width: 680px; }
+
+    .welcome-promise {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .promise-item {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 7px;
+      padding: 14px 10px;
+      border: 2px solid var(--line);
+      border-radius: 19px;
+      background: rgba(255, 255, 255, .9);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 9px 22px rgba(15, 69, 84, .06);
+    }
+
+    .promise-item span:first-child { font-size: 2rem; }
+
+    .fingerprint-card {
+      position: relative;
+      width: min(100%, 470px);
+      min-height: 430px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 17px;
+      padding: 28px;
+      overflow: hidden;
+      border: 3px solid rgba(8, 127, 120, .24);
+      border-radius: 42px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(232, 247, 244, .93));
+      box-shadow: var(--shadow);
+    }
+
+    .fingerprint-card::before,
+    .fingerprint-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .fingerprint-card::before {
+      width: 250px;
+      height: 250px;
+      top: -130px;
+      right: -80px;
+      background: rgba(31, 171, 159, .12);
+    }
+
+    .fingerprint-card::after {
+      width: 180px;
+      height: 180px;
+      left: -85px;
+      bottom: -105px;
+      background: rgba(36, 99, 212, .08);
+    }
+
+    .fingerprint-button {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      color: var(--brand);
+      background: #fff;
+      border: 8px solid #ccebe7;
+      box-shadow:
+        0 0 0 14px rgba(8, 127, 120, .07),
+        0 22px 38px rgba(8, 87, 84, .16);
+    }
+
+    .fingerprint-button svg {
+      width: 138px;
+      height: 138px;
+      overflow: visible;
+    }
+
+    .fingerprint-line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 4.8;
+      stroke-linecap: round;
+      opacity: .96;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 24px;
+      height: 5px;
+      opacity: 0;
+      border-radius: 999px;
+      background: #22d7c6;
+      box-shadow: 0 0 18px #0cc5b4;
+    }
+
+    .fingerprint-button.is-scanning .scan-line {
+      opacity: 1;
+      animation: scan 1.35s ease-in-out both;
+    }
+
+    .fingerprint-button.is-scanning {
+      color: #0d9c90;
+      animation: pulse-ring 1.35s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(10px); }
+      50% { transform: translateY(165px); }
+      100% { transform: translateY(10px); }
+    }
+
+    @keyframes pulse-ring {
+      50% {
+        box-shadow:
+          0 0 0 18px rgba(8, 127, 120, .10),
+          0 22px 42px rgba(8, 87, 84, .22);
+      }
+    }
+
+    .fingerprint-title {
+      margin: 0;
+      color: var(--brand-dark);
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .fingerprint-hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hospital-grid { grid-template-columns: repeat(3, 1fr); }
+
+    .choice-card {
+      position: relative;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 19px;
+      overflow: hidden;
+      border: 3px solid transparent;
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(8, 127, 120, .35);
+      box-shadow: 0 20px 48px rgba(15, 69, 84, .17);
+    }
+
+    .hospital-art {
+      min-height: 145px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--art-bg, #eaf8f6);
+    }
+
+    .hospital-art svg { width: min(88%, 250px); height: 138px; }
+
+    .card-title {
+      display: block;
+      color: var(--ink);
+      font-size: clamp(1.1rem, 2vw, 1.46rem);
+      font-weight: 900;
+      line-height: 1.18;
+    }
+
+    .card-subtitle {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .department-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+    }
+
+    .department-card {
+      min-height: 142px;
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      align-items: center;
+      gap: 13px;
+      padding: 15px;
+      border: 3px solid transparent;
+      border-radius: 22px;
+      background: #fff;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(15, 69, 84, .09);
+      transition: transform .14s ease, border-color .14s ease;
+    }
+
+    .department-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent, var(--brand));
+    }
+
+    .department-icon {
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: var(--icon-bg, var(--brand-soft));
+      font-size: 2.15rem;
+      line-height: 1;
+    }
+
+    .department-name {
+      font-size: 1.03rem;
+      font-weight: 900;
+      line-height: 1.18;
+    }
+
+    .appointment-grid { grid-template-columns: repeat(3, 1fr); }
+
+    .appointment-card {
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 13px;
+      padding: 21px;
+      border: 3px solid transparent;
+      border-radius: var(--radius-xl);
+      background: #fff;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .appointment-card:hover {
+      transform: translateY(-3px);
+      border-color: #75a2f0;
+    }
+
+    .date-panel {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 21px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .date-number {
+      display: grid;
+      place-items: center;
+      width: 78px;
+      height: 78px;
+      border-radius: 19px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 2.2rem;
+      font-weight: 950;
+      line-height: 1;
+    }
+
+    .date-day {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 950;
+      line-height: 1.08;
+    }
+
+    .date-month {
+      display: block;
+      margin-top: 5px;
+      color: #4b6590;
+      font-size: .95rem;
+      font-weight: 800;
+    }
+
+    .time-badge {
+      min-height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 18px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-size: 1.65rem;
+      font-weight: 950;
+    }
+
+    .doctor-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      padding: 9px 4px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .doctor-avatar {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 16px;
+      background: #eef2f5;
+      font-size: 1.55rem;
+    }
+
+    .select-strip {
+      min-height: 54px;
+      display: grid;
+      place-items: center;
+      margin-top: auto;
+      border-radius: 16px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 1.03rem;
+      font-weight: 950;
+    }
+
+    .confirm-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .summary-card {
+      padding: clamp(20px, 3vw, 34px);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      margin: 0;
+    }
+
+    .summary-item {
+      min-height: 112px;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 19px;
+      background: #f5f9fa;
+    }
+
+    .summary-symbol {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      background: #e5f2f2;
+      font-size: 1.65rem;
+    }
+
+    .summary-label {
+      display: block;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .summary-value {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1.24;
+    }
+
+    .decision-panel {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .decision-button {
+      min-height: 150px;
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      color: #fff;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+
+    .decision-button.confirm { background: linear-gradient(145deg, #1a9958, #11743f); }
+    .decision-button.change { background: linear-gradient(145deg, #d14952, #ad2e38); }
+
+    .decision-icon {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .18);
+      font-size: 2.7rem;
+      font-weight: 950;
+    }
+
+    .decision-title {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 950;
+    }
+
+    .decision-hint {
+      display: block;
+      margin-top: 5px;
+      opacity: .91;
+      font-size: .9rem;
+      font-weight: 750;
+    }
+
+    .success-layout {
+      min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(280px, .75fr) minmax(380px, 1.25fr);
+      gap: clamp(24px, 5vw, 60px);
+      align-items: center;
+      padding: 5px 0;
+    }
+
+    .success-visual {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 18px;
+      min-height: 390px;
+      padding: 30px;
+      border-radius: 38px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, .22), transparent 25%),
+        linear-gradient(145deg, #20a761, #087f78);
+      box-shadow: 0 24px 54px rgba(10, 111, 87, .25);
+      text-align: center;
+    }
+
+    .success-check {
+      width: 160px;
+      height: 160px;
+      display: grid;
+      place-items: center;
+      border: 9px solid rgba(255, 255, 255, .92);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .12);
+      font-size: 6rem;
+      font-weight: 950;
+      animation: check-in .55s cubic-bezier(.2, .9, .25, 1.25) both;
+    }
+
+    @keyframes check-in {
+      from { transform: scale(.55); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .success-visual h1 { margin: 0; color: #fff; }
+    .success-visual p { margin: 0; color: rgba(255, 255, 255, .93); font-weight: 750; }
+
+    .success-details {
+      display: grid;
+      gap: 16px;
+    }
+
+    .new-appointment {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 16px 22px;
+      border-radius: 22px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 1.18rem;
+      font-weight: 950;
+      box-shadow: 0 13px 26px rgba(36, 99, 212, .22);
+    }
+
+    .control-dock {
+      min-height: 96px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px clamp(14px, 3vw, 36px) calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, .97);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 34px rgba(15, 69, 84, .08);
+      position: relative;
+      z-index: 10;
+    }
+
+    .dock-button {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 9px 14px;
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .dock-button .dock-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      background: #edf3f4;
+      font-size: 1.55rem;
+    }
+
+    .dock-button.mic-button {
+      color: #fff;
+      background: linear-gradient(145deg, #087f78, #05645f);
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(8, 127, 120, .2);
+    }
+
+    .dock-button.mic-button .dock-icon { background: rgba(255, 255, 255, .16); }
+
+    .dock-button.is-listening {
+      background: linear-gradient(145deg, #d14550, #a92632);
+      animation: mic-pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes mic-pulse {
+      50% { box-shadow: 0 0 0 9px rgba(194, 56, 67, .16); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 116px;
+      z-index: 45;
+      max-width: min(92vw, 660px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 20px;
+      border-radius: 18px;
+      color: #fff;
+      background: rgba(18, 48, 74, .96);
+      box-shadow: 0 18px 38px rgba(12, 35, 55, .25);
+      font-weight: 800;
+      line-height: 1.35;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    .listening-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 37, 55, .58);
+      backdrop-filter: blur(9px);
+    }
+
+    .listening-overlay.is-visible { display: grid; }
+
+    .listening-card {
+      width: min(92vw, 520px);
+      display: grid;
+      place-items: center;
+      gap: 20px;
+      padding: 34px;
+      border-radius: 34px;
+      background: #fff;
+      box-shadow: 0 28px 70px rgba(6, 30, 43, .35);
+      text-align: center;
+    }
+
+    .listening-mic {
+      width: 118px;
+      height: 118px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(145deg, #0c998f, #08736d);
+      font-size: 3.6rem;
+      box-shadow: 0 0 0 14px rgba(8, 127, 120, .12);
+      animation: listen-pulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes listen-pulse {
+      50% { transform: scale(1.05); box-shadow: 0 0 0 24px rgba(8, 127, 120, .06); }
+    }
+
+    .wave {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .wave span {
+      width: 8px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--brand);
+      animation: wave .85s ease-in-out infinite;
+    }
+
+    .wave span:nth-child(2),
+    .wave span:nth-child(6) { animation-delay: .1s; }
+    .wave span:nth-child(3),
+    .wave span:nth-child(5) { animation-delay: .2s; }
+    .wave span:nth-child(4) { animation-delay: .3s; }
+
+    @keyframes wave {
+      50% { height: 44px; background: #2d67d7; }
+    }
+
+    .listening-card h2 { margin: 0; font-size: 1.8rem; }
+    .listening-card p { min-height: 30px; margin: 0; color: var(--muted); font-weight: 750; }
+
+    .stop-listening {
+      min-width: 210px;
+      min-height: 60px;
+      padding: 12px 20px;
+      border-radius: 18px;
+      color: #fff;
+      background: var(--red);
+      font-weight: 950;
+    }
+
+    dialog {
+      width: min(92vw, 610px);
+      padding: 0;
+      border: 0;
+      border-radius: 30px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 30px 80px rgba(5, 27, 43, .35);
+    }
+
+    dialog::backdrop {
+      background: rgba(7, 36, 53, .58);
+      backdrop-filter: blur(7px);
+    }
+
+    .error-content {
+      display: grid;
+      place-items: center;
+      gap: 14px;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .error-icon {
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      border-radius: 28px;
+      background: var(--amber-soft);
+      font-size: 3rem;
+    }
+
+    .error-content h2 { margin: 0; font-size: 1.7rem; }
+    .error-content p { margin: 0; color: var(--muted); line-height: 1.5; font-weight: 700; }
+
+    .dialog-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .dialog-button {
+      min-height: 64px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      color: var(--ink);
+      background: #edf3f4;
+      font-weight: 950;
+    }
+
+    .dialog-button.primary { color: #fff; background: var(--brand); }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    @media (min-width: 1180px) {
+      .department-grid { grid-template-columns: repeat(8, 1fr); }
+      .department-card {
+        min-height: 148px;
+        grid-template-columns: 1fr;
+        place-items: center;
+        align-content: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .brand-tagline, .compact-control .control-label, .progress-step .step-label { display: none; }
+      .compact-control { width: 58px; justify-content: center; padding: 8px; }
+      .home-layout, .success-layout { grid-template-columns: 1fr; }
+      .home-layout { align-content: start; }
+      .welcome-copy { text-align: center; }
+      .welcome-copy .lead { max-width: 650px; margin-left: auto; margin-right: auto; }
+      .welcome-promise { max-width: 650px; margin-left: auto; margin-right: auto; }
+      .fingerprint-card { min-height: 390px; }
+      .fingerprint-button { width: 205px; height: 205px; }
+      .fingerprint-button svg { width: 122px; height: 122px; }
+      .hospital-grid, .appointment-grid { grid-template-columns: 1fr; }
+      .choice-card { min-height: 220px; }
+      .hospital-art { min-height: 120px; }
+      .department-grid { grid-template-columns: repeat(2, 1fr); }
+      .confirm-layout { grid-template-columns: 1fr; }
+      .decision-panel { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .decision-button { min-height: 125px; }
+      .success-visual { min-height: 330px; }
+    }
+
+    @media (max-width: 620px) {
+      body { font-size: 16px; }
+      .app-header { min-height: 76px; padding: 9px 12px; }
+      .brand-mark { width: 50px; height: 50px; }
+      .brand-name { font-size: 1.25rem; }
+      .header-actions { gap: 6px; }
+      .compact-control { width: 50px; min-height: 50px; border-radius: 15px; }
+      .progress { gap: 4px; padding: 7px 10px; }
+      .progress-step { padding: 4px; }
+      .progress-step .step-icon { width: 32px; height: 32px; }
+      #screen { padding: 17px 14px 22px; }
+      .screen-heading { align-items: flex-start; margin-bottom: 17px; }
+      .prompt-orb { width: 58px; height: 58px; border-radius: 19px; font-size: 1.55rem; }
+      .welcome-promise { grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+      .promise-item { min-height: 88px; font-size: .75rem; }
+      .fingerprint-card { min-height: 355px; padding: 20px; border-radius: 30px; }
+      .fingerprint-button { width: 180px; height: 180px; }
+      .fingerprint-button svg { width: 105px; height: 105px; }
+      .department-grid { gap: 9px; }
+      .department-card {
+        min-height: 118px;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 9px;
+        padding: 11px;
+        border-radius: 18px;
+      }
+      .department-icon { width: 48px; height: 48px; border-radius: 15px; font-size: 1.65rem; }
+      .department-name { font-size: .88rem; }
+      .summary-list { grid-template-columns: 1fr; }
+      .decision-panel { grid-template-columns: 1fr; }
+      .decision-button { min-height: 108px; }
+      .control-dock { min-height: 84px; gap: 6px; padding: 8px; }
+      .dock-button { min-height: 66px; padding: 7px; border-radius: 16px; }
+      .dock-button .dock-icon { width: 40px; height: 40px; }
+      .dock-button .dock-label { display: none; }
+      .toast { bottom: 100px; }
+    }
+
+    @media (min-width: 900px) and (max-height: 820px) {
+      .app-header { min-height: 76px; padding-top: 8px; padding-bottom: 8px; }
+      .brand-mark { width: 54px; height: 54px; }
+      .progress { padding-top: 6px; padding-bottom: 6px; }
+      .progress-step { min-height: 43px; }
+      #screen { padding-top: 16px; padding-bottom: 16px; }
+      .screen-heading { margin-bottom: 14px; }
+      h1 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
+      .department-grid { gap: 9px; }
+      .department-card { min-height: 118px; padding: 11px; }
+      .control-dock { min-height: 82px; padding-top: 7px; padding-bottom: 7px; }
+      .dock-button { min-height: 66px; }
+      .fingerprint-card { min-height: 350px; }
+      .fingerprint-button { width: 190px; height: 190px; }
+      .fingerprint-button svg { width: 112px; height: 112px; }
+      .success-visual { min-height: 330px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand" aria-label="Kolay Randevu, Sağlığa Bir Ses Kadar Yakın">
+        <svg class="brand-mark" viewBox="0 0 80 80" role="img" aria-labelledby="logoTitle logoDesc">
+          <title id="logoTitle">Kolay Randevu logosu</title>
+          <desc id="logoDesc">Kalp, sağlık artısı ve ses dalgalarından oluşan yeşil mavi logo</desc>
+          <defs>
+            <linearGradient id="logoGradient" x1="5" y1="5" x2="72" y2="76" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#13a89d"/>
+              <stop offset="1" stop-color="#1760c7"/>
+            </linearGradient>
+          </defs>
+          <path d="M40 4 68 14v22c0 20-11.7 32.3-28 40C23.7 68.3 12 56 12 36V14L40 4Z" fill="url(#logoGradient)"/>
+          <path d="M39.8 56.7c-1.4-1.2-13.9-10.2-13.9-20.1 0-5.9 4.3-10.4 9.9-10.4 3.2 0 6.2 1.6 8 4.3 1.8-2.7 4.8-4.3 8-4.3 5.7 0 10 4.5 10 10.4 0 9.9-12.5 18.9-14 20.1l-4 3.2-4-3.2Z" fill="#fff" opacity=".96"/>
+          <path d="M43.8 33v20M33.8 43h20" stroke="#0b8079" stroke-width="5" stroke-linecap="round"/>
+          <path d="M6 27c-3 4.4-3 11.6 0 16M74 27c3 4.4 3 11.6 0 16" fill="none" stroke="#13a89d" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-copy">
+          <span class="brand-name">Kolay Randevu</span>
+          <span class="brand-tagline">Sağlığa Bir Ses Kadar Yakın</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggle" class="compact-control" type="button" aria-pressed="true" aria-label="Sesli yönlendirmeyi kapat">
+          <span class="compact-icon" aria-hidden="true">🔊</span>
+          <span class="control-label">Ses açık</span>
+        </button>
+        <button id="autoToggle" class="compact-control" type="button" aria-pressed="true" aria-label="Otomatik dinlemeyi kapat">
+          <span class="compact-icon" aria-hidden="true">🎙️</span>
+          <span class="control-label">Otomatik</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="progress" aria-label="Randevu adımları">
+      <div class="progress-step" data-step="home"><span class="step-icon" aria-hidden="true">☝️</span><span class="step-label">Başlangıç</span></div>
+      <div class="progress-step" data-step="hospital"><span class="step-icon" aria-hidden="true">🏥</span><span class="step-label">Hastane</span></div>
+      <div class="progress-step" data-step="department"><span class="step-icon" aria-hidden="true">🩺</span><span class="step-label">Bölüm</span></div>
+      <div class="progress-step" data-step="appointment"><span class="step-icon" aria-hidden="true">📅</span><span class="step-label">Randevu</span></div>
+      <div class="progress-step" data-step="success"><span class="step-icon" aria-hidden="true">✓</span><span class="step-label">Tamamlandı</span></div>
+    </nav>
+
+    <main id="screen" tabindex="-1"></main>
+
+    <footer class="control-dock" aria-label="Hızlı işlemler">
+      <button id="homeButton" class="dock-button" type="button">
+        <span class="dock-icon" aria-hidden="true">🏠</span><span class="dock-label">Ana ekran</span>
+      </button>
+      <button id="backButton" class="dock-button" type="button">
+        <span class="dock-icon" aria-hidden="true">◫</span><span class="dock-label">Geri</span>
+      </button>
+      <button id="repeatButton" class="dock-button" type="button">
+        <span class="dock-icon" aria-hidden="true">🔊</span><span class="dock-label">Tekrar dinle</span>
+      </button>
+      <button id="micButton" class="dock-button mic-button" type="button" aria-pressed="false">
+        <span class="dock-icon" aria-hidden="true">🎙️</span><span class="dock-label">Konuş</span>
+      </button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span aria-hidden="true">●</span><span id="toastText"></span>
+  </div>
+
+  <div id="listeningOverlay" class="listening-overlay" role="dialog" aria-modal="true" aria-labelledby="listeningTitle">
+    <div class="listening-card">
+      <div class="listening-mic" aria-hidden="true">🎙️</div>
+      <div>
+        <h2 id="listeningTitle">Sizi dinliyorum</h2>
+        <p id="heardText">Konuşabilirsiniz…</p>
+      </div>
+      <div class="wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <button id="stopListeningButton" class="stop-listening" type="button">Dinlemeyi durdur</button>
+    </div>
+  </div>
+
+  <dialog id="errorDialog" aria-labelledby="errorTitle">
+    <div class="error-content">
+      <div id="errorIcon" class="error-icon" aria-hidden="true">⚠️</div>
+      <h2 id="errorTitle">Bir sorun oluştu</h2>
+      <p id="errorMessage"></p>
+      <div class="dialog-actions">
+        <button id="closeErrorButton" class="dialog-button" type="button">Kartlarla devam et</button>
+        <button id="retryMicButton" class="dialog-button primary" type="button">Mikrofonu yeniden dene</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="liveRegion" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var hospitals = [
+        {
+          id: "merkez",
+          name: "Merkez Devlet Hastanesi",
+          short: "Merkez",
+          color: "#087f78",
+          soft: "#e7f7f4",
+          aliases: ["merkez", "devlet", "merkez devlet", "birinci", "ilk"]
+        },
+        {
+          id: "sehir",
+          name: "Şehir Hastanesi",
+          short: "Şehir",
+          color: "#2463d4",
+          soft: "#eaf1ff",
+          aliases: ["sehir", "şehir", "sehir hastanesi", "şehir hastanesi", "ikinci"]
+        },
+        {
+          id: "egitim",
+          name: "Eğitim ve Araştırma Hastanesi",
+          short: "Eğitim",
+          color: "#7b4bb7",
+          soft: "#f3ecfb",
+          aliases: ["egitim", "eğitim", "arastirma", "araştırma", "egitim arastirma", "üçüncü", "ucuncu"]
+        }
+      ];
+
+      var departments = [
+        { id: "goz", name: "Göz Hastalıkları", icon: "👁️", color: "#2463d4", soft: "#eaf1ff", aliases: ["goz", "göz", "goz hastaliklari"] },
+        { id: "kbb", name: "Kulak Burun Boğaz", icon: "👂", color: "#8b4eb2", soft: "#f4eafb", aliases: ["kulak", "burun", "bogaz", "boğaz", "kbb"] },
+        { id: "kardiyoloji", name: "Kardiyoloji", icon: "❤️", color: "#cf3f51", soft: "#fff0f2", aliases: ["kalp", "kardiyoloji"] },
+        { id: "dermatoloji", name: "Dermatoloji", icon: "✋", color: "#bd6a31", soft: "#fff1e7", aliases: ["cilt", "cildiye", "dermatoloji"] },
+        { id: "dahiliye", name: "İç Hastalıkları", icon: "🩺", color: "#087f78", soft: "#e7f7f4", aliases: ["ic hastaliklari", "iç hastalıkları", "dahiliye", "ic"] },
+        { id: "ortopedi", name: "Ortopedi", icon: "🦴", color: "#5b6571", soft: "#eef1f4", aliases: ["ortopedi", "kemik"] },
+        { id: "dis", name: "Ağız ve Diş Sağlığı", icon: "🦷", color: "#2f87a5", soft: "#e8f6fa", aliases: ["dis", "diş", "agiz", "ağız", "dis sagligi"] },
+        { id: "noroloji", name: "Nöroloji", icon: "🧠", color: "#7353b4", soft: "#f1edfb", aliases: ["noroloji", "nöroloji", "beyin"] },
+        { id: "fizik", name: "Fizik Tedavi", icon: "🧘", color: "#16864c", soft: "#e5f7ec", aliases: ["fizik", "fizik tedavi", "rehabilitasyon"] },
+        { id: "cerrahi", name: "Genel Cerrahi", icon: "🏥", color: "#376493", soft: "#eaf2fa", aliases: ["cerrahi", "genel cerrahi", "ameliyat"] },
+        { id: "cocuk", name: "Çocuk Sağlığı", icon: "👶", color: "#d07816", soft: "#fff4df", aliases: ["cocuk", "çocuk", "pediatri", "cocuk sagligi"] },
+        { id: "uroloji", name: "Üroloji", icon: "💧", color: "#1f72bd", soft: "#e7f3fe", aliases: ["uroloji", "üroloji"] },
+        { id: "kadin", name: "Kadın Hastalıkları", icon: "🌷", color: "#c04385", soft: "#fcebf4", aliases: ["kadin", "kadın", "kadin hastaliklari", "jinekoloji"] },
+        { id: "gogus", name: "Göğüs Hastalıkları", icon: "🫁", color: "#2a8e7d", soft: "#e6f6f2", aliases: ["gogus", "göğüs", "akciger", "akciğer"] },
+        { id: "psikiyatri", name: "Psikiyatri", icon: "🧩", color: "#6c54ae", soft: "#f0ecfa", aliases: ["psikiyatri", "ruh sagligi", "psikolog"] },
+        { id: "endokrin", name: "Endokrinoloji", icon: "⚖️", color: "#9a661c", soft: "#fbf2df", aliases: ["endokrin", "endokrinoloji", "hormon"] }
+      ];
+
+      var doctorNames = [
+        "Uzm. Dr. Ayşe Yılmaz",
+        "Uzm. Dr. Mehmet Kaya",
+        "Uzm. Dr. Elif Demir",
+        "Uzm. Dr. Can Aksoy",
+        "Uzm. Dr. Zeynep Şahin",
+        "Uzm. Dr. Emre Arslan",
+        "Uzm. Dr. Selin Koç",
+        "Uzm. Dr. Burak Çelik"
+      ];
+
+      var screen = document.getElementById("screen");
+      var toast = document.getElementById("toast");
+      var toastText = document.getElementById("toastText");
+      var liveRegion = document.getElementById("liveRegion");
+      var soundToggle = document.getElementById("soundToggle");
+      var autoToggle = document.getElementById("autoToggle");
+      var homeButton = document.getElementById("homeButton");
+      var backButton = document.getElementById("backButton");
+      var repeatButton = document.getElementById("repeatButton");
+      var micButton = document.getElementById("micButton");
+      var listeningOverlay = document.getElementById("listeningOverlay");
+      var heardText = document.getElementById("heardText");
+      var stopListeningButton = document.getElementById("stopListeningButton");
+      var errorDialog = document.getElementById("errorDialog");
+      var errorIcon = document.getElementById("errorIcon");
+      var errorTitle = document.getElementById("errorTitle");
+      var errorMessage = document.getElementById("errorMessage");
+      var closeErrorButton = document.getElementById("closeErrorButton");
+      var retryMicButton = document.getElementById("retryMicButton");
+
+      var flow = ["home", "hospital", "department", "appointment", "success"];
+      var state = {
+        stage: "home",
+        hospital: null,
+        department: null,
+        option: null,
+        options: [],
+        sound: true,
+        autoListen: true,
+        interacted: false,
+        lastPrompt: "",
+        scanBusy: false,
+        autoBlocked: false
+      };
+
+      var recognition = null;
+      var recognitionActive = false;
+      var recognitionStarting = false;
+      var recognitionHandled = false;
+      var recognitionError = false;
+      var recognitionMode = "manual";
+      var recognitionStartTimeout = 0;
+      var recognitionTimeout = 0;
+      var recognitionSession = 0;
+      var recognitionCommandTimer = 0;
+      var autoListenTimer = 0;
+      var scanTimer = 0;
+      var renderPromptTimer = 0;
+      var speechSequence = 0;
+      var toastTimer = 0;
+      var retryAfterDialog = false;
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char];
+        });
+      }
+
+      function normalize(value) {
+        return String(value || "")
+          .toLocaleLowerCase("tr-TR")
+          .replace(/ı/g, "i")
+          .replace(/ş/g, "s")
+          .replace(/ğ/g, "g")
+          .replace(/ü/g, "u")
+          .replace(/ö/g, "o")
+          .replace(/ç/g, "c")
+          .replace(/[^a-z0-9\s:.]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function formatLongDate(date) {
+        return new Intl.DateTimeFormat("tr-TR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(date);
+      }
+
+      function formatDay(date) {
+        return new Intl.DateTimeFormat("tr-TR", { weekday: "long" }).format(date);
+      }
+
+      function formatMonth(date) {
+        return new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(date);
+      }
+
+      function buildAppointmentOptions() {
+        var results = [];
+        var cursor = new Date();
+        var departmentIndex = Math.max(0, departments.findIndex(function (item) {
+          return state.department && item.id === state.department.id;
+        }));
+        var hospitalIndex = Math.max(0, hospitals.findIndex(function (item) {
+          return state.hospital && item.id === state.hospital.id;
+        }));
+        var timeSets = [
+          ["09.30", "11.00", "14.20"],
+          ["10.00", "13.40", "15.10"],
+          ["08.50", "12.20", "16.00"]
+        ];
+        var times = timeSets[(departmentIndex + hospitalIndex) % timeSets.length];
+
+        while (results.length < 3) {
+          cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
+          if (cursor.getDay() === 0 || cursor.getDay() === 6) continue;
+          results.push({
+            id: "option-" + results.length,
+            date: new Date(cursor),
+            time: times[results.length],
+            doctor: doctorNames[(departmentIndex * 2 + hospitalIndex + results.length) % doctorNames.length]
+          });
+        }
+        state.options = results;
+      }
+
+      function hospitalArt(item, index) {
+        var side = index === 1 ? "#dfeaff" : index === 2 ? "#eee5f8" : "#dff3ef";
+        return (
+          '<div class="hospital-art" style="--art-bg:' + item.soft + '">' +
+            '<svg viewBox="0 0 260 140" aria-hidden="true">' +
+              '<ellipse cx="130" cy="126" rx="104" ry="8" fill="rgba(17,48,74,.10)"/>' +
+              '<path d="M52 50h156v72H52z" fill="' + side + '"/>' +
+              '<path d="M72 30h116v92H72z" fill="#fff"/>' +
+              '<path d="M116 42h28v9h-9v9h-10v-9h-9z" fill="' + item.color + '"/>' +
+              '<path d="M85 69h19v17H85zM112 69h19v17h-19zM139 69h19v17h-19zM166 69h19v17h-19z" fill="' + item.color + '" opacity=".76"/>' +
+              '<path d="M85 94h19v17H85zM166 94h19v17h-19z" fill="' + item.color + '" opacity=".5"/>' +
+              '<path d="M116 91h28v31h-28z" fill="' + item.color + '"/>' +
+              '<path d="M129 91v31" stroke="#fff" stroke-width="3" opacity=".7"/>' +
+              '<path d="M45 49h24v73H45zM191 49h24v73h-24z" fill="' + item.color + '" opacity=".27"/>' +
+            '</svg>' +
+          '</div>'
+        );
+      }
+
+      function screenHeading(title, lead, icon, chip) {
+        var chipHtml = chip ? '<span class="selection-chip">' + chip + '</span>' : "";
+        return (
+          '<div class="screen-heading">' +
+            '<div class="heading-copy">' +
+              '<h1 id="screenTitle" tabindex="-1">' + title + '</h1>' +
+              '<p class="lead">' + lead + '</p>' +
+              chipHtml +
+            '</div>' +
+            '<div class="prompt-orb" aria-hidden="true">' + icon + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderHome() {
+        return (
+          '<section class="screen-wrap home-layout" data-screen="home">' +
+            '<div class="welcome-copy">' +
+              '<h1 id="screenTitle" tabindex="-1">Randevunuzu kolayca alın</h1>' +
+              '<p class="lead">Büyük görsellere dokunun veya sesinizle seçim yapın.</p>' +
+              '<div class="welcome-promise" aria-label="Üç kolay adım">' +
+                '<div class="promise-item"><span aria-hidden="true">🏥</span><span>Hastane</span></div>' +
+                '<div class="promise-item"><span aria-hidden="true">🩺</span><span>Bölüm</span></div>' +
+                '<div class="promise-item"><span aria-hidden="true">📅</span><span>Randevu</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="fingerprint-card">' +
+              '<button class="fingerprint-button" type="button" data-action="fingerprint" aria-label="Başlamak için parmak izi simgesine dokunun">' +
+                '<span class="scan-line" aria-hidden="true"></span>' +
+                '<svg viewBox="0 0 120 140" aria-hidden="true">' +
+                  '<path class="fingerprint-line" d="M28 45c8-15 20-23 32-23 24 0 42 20 42 46 0 19-4 38-11 55"/>' +
+                  '<path class="fingerprint-line" d="M18 65c0-29 18-51 42-51 30 0 52 24 52 56 0 21-5 44-15 64"/>' +
+                  '<path class="fingerprint-line" d="M13 86c-2-9-2-17-1-25M60 35c17 0 29 14 29 33 0 20-5 43-15 64"/>' +
+                  '<path class="fingerprint-line" d="M29 66c0-19 13-32 31-32M42 130c-9-17-13-37-13-57"/>' +
+                  '<path class="fingerprint-line" d="M60 49c9 0 16 8 16 19 0 24-6 46-16 65M42 76c0-17 6-27 18-27"/>' +
+                  '<path class="fingerprint-line" d="M53 130c-7-17-11-36-11-54M60 63c2 0 3 2 3 5 0 21-4 39-10 55"/>' +
+                '</svg>' +
+              '</button>' +
+              '<p class="fingerprint-title">Başlamak için dokunun</p>' +
+              '<p class="fingerprint-hint">Parmak izi görseli işlemi başlatır</p>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderHospitals() {
+        var cards = hospitals.map(function (item, index) {
+          return (
+            '<button class="choice-card" type="button" data-action="select-hospital" data-id="' + item.id + '" aria-label="' + item.name + '">' +
+              hospitalArt(item, index) +
+              '<span>' +
+                '<span class="card-title">' + item.name + '</span>' +
+                '<span class="card-subtitle">Hastaneyi seçmek için dokunun</span>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<section class="screen-wrap" data-screen="hospital">' +
+            screenHeading("Hangi hastane?", "Bir hastane görseline dokunun veya hastanenin adını söyleyin.", "🏥", "") +
+            '<div class="card-grid hospital-grid">' + cards + '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderDepartments() {
+        var cards = departments.map(function (item) {
+          return (
+            '<button class="department-card" style="--accent:' + item.color + ';--icon-bg:' + item.soft + '" type="button" data-action="select-department" data-id="' + item.id + '" aria-label="' + item.name + '">' +
+              '<span class="department-icon" aria-hidden="true">' + item.icon + '</span>' +
+              '<span class="department-name">' + item.name + '</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<section class="screen-wrap" data-screen="department">' +
+            screenHeading(
+              "Hangi bölüm?",
+              "Renkli bölüm görseline dokunun veya bölümün adını söyleyin.",
+              "🩺",
+              '<span aria-hidden="true">🏥</span>' + escapeHtml(state.hospital.name)
+            ) +
+            '<div class="card-grid department-grid">' + cards + '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderAppointments() {
+        var cards = state.options.map(function (item, index) {
+          return (
+            '<button class="appointment-card" type="button" data-action="select-appointment" data-id="' + item.id + '" aria-label="' +
+              (index + 1) + ". seçenek, " + formatLongDate(item.date) + ", saat " + item.time + ", " + item.doctor + '">' +
+              '<div class="date-panel">' +
+                '<span class="date-number">' + item.date.getDate() + '</span>' +
+                '<span><span class="date-day">' + formatDay(item.date) + '</span><span class="date-month">' + formatMonth(item.date) + '</span></span>' +
+              '</div>' +
+              '<div class="time-badge"><span aria-hidden="true">🕘</span><span>' + item.time + '</span></div>' +
+              '<div class="doctor-row"><span class="doctor-avatar" aria-hidden="true">👩‍⚕️</span><span>' + item.doctor + '</span></div>' +
+              '<span class="select-strip">' + (index + 1) + '. seçeneği seç</span>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<section class="screen-wrap" data-screen="appointment">' +
+            screenHeading(
+              "Size uygun zamanı seçin",
+              "Üç randevu seçeneğinden birine dokunun ya da birinci, ikinci veya üçüncü deyin.",
+              "📅",
+              '<span aria-hidden="true">' + state.department.icon + '</span>' + escapeHtml(state.department.name)
+            ) +
+            '<div class="card-grid appointment-grid">' + cards + '</div>' +
+          '</section>'
+        );
+      }
+
+      function summaryMarkup() {
+        var option = state.option;
+        return (
+          '<div class="summary-list">' +
+            '<div class="summary-item"><span class="summary-symbol" aria-hidden="true">🏥</span><span><span class="summary-label">Hastane</span><span class="summary-value">' + escapeHtml(state.hospital.name) + '</span></span></div>' +
+            '<div class="summary-item"><span class="summary-symbol" aria-hidden="true">' + state.department.icon + '</span><span><span class="summary-label">Bölüm</span><span class="summary-value">' + escapeHtml(state.department.name) + '</span></span></div>' +
+            '<div class="summary-item"><span class="summary-symbol" aria-hidden="true">👩‍⚕️</span><span><span class="summary-label">Doktor</span><span class="summary-value">' + escapeHtml(option.doctor) + '</span></span></div>' +
+            '<div class="summary-item"><span class="summary-symbol" aria-hidden="true">📅</span><span><span class="summary-label">Tarih ve saat</span><span class="summary-value">' + escapeHtml(formatLongDate(option.date)) + '<br>' + escapeHtml(option.time) + '</span></span></div>' +
+          '</div>'
+        );
+      }
+
+      function renderConfirm() {
+        return (
+          '<section class="screen-wrap" data-screen="confirm">' +
+            screenHeading("Onaylıyor musunuz?", "Bilgileri dinleyin. Yeşil onay veya kırmızı değiştir düğmesine dokunun.", "✓", "") +
+            '<div class="confirm-layout">' +
+              '<div class="summary-card">' + summaryMarkup() + '</div>' +
+              '<div class="decision-panel">' +
+                '<button class="decision-button confirm" type="button" data-action="confirm">' +
+                  '<span class="decision-icon" aria-hidden="true">✓</span>' +
+                  '<span><span class="decision-title">Evet, onayla</span><span class="decision-hint">Randevuyu tamamla</span></span>' +
+                '</button>' +
+                '<button class="decision-button change" type="button" data-action="change">' +
+                  '<span class="decision-icon" aria-hidden="true">×</span>' +
+                  '<span><span class="decision-title">Hayır, değiştir</span><span class="decision-hint">Başka zaman seç</span></span>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderSuccess() {
+        return (
+          '<section class="screen-wrap success-layout" data-screen="success">' +
+            '<div class="success-visual">' +
+              '<div class="success-check" aria-hidden="true">✓</div>' +
+              '<h1 id="screenTitle" tabindex="-1">Randevunuz oluşturuldu</h1>' +
+              '<p>Sağlıklı günler dileriz.</p>' +
+            '</div>' +
+            '<div class="success-details">' +
+              '<div class="summary-card">' + summaryMarkup() + '</div>' +
+              '<button class="new-appointment" type="button" data-action="new-appointment"><span aria-hidden="true">🏠</span><span>Yeni randevu</span></button>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function currentPrompt() {
+        if (state.stage === "home") {
+          return "Kolay Randevuya hoş geldiniz. Başlamak için parmak izi simgesine dokunun.";
+        }
+        if (state.stage === "hospital") {
+          return "Hangi hastaneden randevu almak istersiniz? Merkez Devlet Hastanesi, Şehir Hastanesi veya Eğitim ve Araştırma Hastanesi.";
+        }
+        if (state.stage === "department") {
+          return "Hangi bölümden randevu almak istersiniz? Bölümün adını söyleyin veya renkli görseline dokunun.";
+        }
+        if (state.stage === "appointment") {
+          var first = state.options[0];
+          var second = state.options[1];
+          var third = state.options[2];
+          return "Üç uygun randevu bulundu. Birinci seçenek, " + formatLongDate(first.date) + " saat " + first.time +
+            ". İkinci seçenek, " + formatLongDate(second.date) + " saat " + second.time +
+            ". Üçüncü seçenek, " + formatLongDate(third.date) + " saat " + third.time +
+            ". Hangisini seçersiniz?";
+        }
+        if (state.stage === "confirm") {
+          return state.department.name + ", " + state.hospital.name + ", " + state.option.doctor + ", " +
+            formatLongDate(state.option.date) + " saat " + state.option.time + ". Randevunuzu onaylıyor musunuz?";
+        }
+        if (state.stage === "success") {
+          return "Randevunuz başarıyla oluşturuldu. Sağlıklı günler dileriz.";
+        }
+        return "";
+      }
+
+      function render(options) {
+        var settings = options || {};
+        window.clearTimeout(renderPromptTimer);
+        renderPromptTimer = 0;
+        if (state.stage === "home") screen.innerHTML = renderHome();
+        if (state.stage === "hospital") screen.innerHTML = renderHospitals();
+        if (state.stage === "department") screen.innerHTML = renderDepartments();
+        if (state.stage === "appointment") screen.innerHTML = renderAppointments();
+        if (state.stage === "confirm") screen.innerHTML = renderConfirm();
+        if (state.stage === "success") screen.innerHTML = renderSuccess();
+
+        screen.scrollTop = 0;
+        updateProgress();
+        updateControls();
+
+        var title = document.getElementById("screenTitle");
+        if (title && settings.focus !== false) {
+          window.setTimeout(function () { title.focus({ preventScroll: true }); }, 30);
+        }
+
+        var renderedStage = state.stage;
+        var renderedPrompt = currentPrompt();
+        if (settings.speak !== false) {
+          renderPromptTimer = window.setTimeout(function () {
+            renderPromptTimer = 0;
+            if (state.stage !== renderedStage) return;
+            say(renderedPrompt, { auto: renderedStage !== "home" && renderedStage !== "success" });
+          }, 120);
+        } else {
+          state.lastPrompt = renderedPrompt;
+        }
+      }
+
+      function updateProgress() {
+        var stageForProgress = state.stage === "confirm" ? "appointment" : state.stage;
+        var currentIndex = flow.indexOf(stageForProgress);
+        document.querySelectorAll(".progress-step").forEach(function (element, index) {
+          element.classList.toggle("is-current", index === currentIndex);
+          element.classList.toggle("is-done", index < currentIndex);
+          if (index === currentIndex) element.setAttribute("aria-current", "step");
+          else element.removeAttribute("aria-current");
+        });
+      }
+
+      function updateControls() {
+        var homeStage = state.stage === "home";
+        backButton.disabled = homeStage;
+        homeButton.disabled = homeStage;
+        repeatButton.disabled = !state.lastPrompt && homeStage;
+
+        soundToggle.setAttribute("aria-pressed", String(state.sound));
+        soundToggle.setAttribute("aria-label", state.sound ? "Sesli yönlendirmeyi kapat" : "Sesli yönlendirmeyi aç");
+        soundToggle.querySelector(".compact-icon").textContent = state.sound ? "🔊" : "🔇";
+        soundToggle.querySelector(".control-label").textContent = state.sound ? "Ses açık" : "Ses kapalı";
+
+        autoToggle.setAttribute("aria-pressed", String(state.autoListen));
+        autoToggle.setAttribute("aria-label", state.autoListen ? "Otomatik dinlemeyi kapat" : "Otomatik dinlemeyi aç");
+        autoToggle.querySelector(".compact-icon").textContent = state.autoListen ? "🎙️" : "⏸️";
+        autoToggle.querySelector(".control-label").textContent = state.autoListen ? "Otomatik" : "Elle dinle";
+
+        var listeningState = recognitionActive || recognitionStarting;
+        micButton.setAttribute("aria-pressed", String(listeningState));
+        micButton.classList.toggle("is-listening", listeningState);
+        micButton.querySelector(".dock-label").textContent = listeningState ? "Dinlemeyi durdur" : "Konuş";
+      }
+
+      function go(stage, settings) {
+        window.clearTimeout(renderPromptTimer);
+        renderPromptTimer = 0;
+        window.clearTimeout(scanTimer);
+        scanTimer = 0;
+        state.scanBusy = false;
+        window.clearTimeout(recognitionCommandTimer);
+        stopListening(true);
+        cancelSpeech();
+        state.stage = stage;
+        render(settings);
+      }
+
+      function goHome() {
+        state.hospital = null;
+        state.department = null;
+        state.option = null;
+        state.options = [];
+        state.scanBusy = false;
+        go("home");
+      }
+
+      function goBack() {
+        if (state.stage === "hospital") return goHome();
+        if (state.stage === "department") return go("hospital");
+        if (state.stage === "appointment") return go("department");
+        if (state.stage === "confirm") return go("appointment");
+        if (state.stage === "success") return goHome();
+      }
+
+      function beginFingerprint(button) {
+        if (state.scanBusy) return;
+        window.clearTimeout(renderPromptTimer);
+        renderPromptTimer = 0;
+        state.interacted = true;
+        state.scanBusy = true;
+        button.classList.add("is-scanning");
+        button.setAttribute("aria-busy", "true");
+        showToast("Parmak izi görseli kontrol ediliyor", 1500);
+        say("Parmak izi kontrol ediliyor.", { auto: false });
+
+        window.clearTimeout(scanTimer);
+        scanTimer = window.setTimeout(function () {
+          scanTimer = 0;
+          state.scanBusy = false;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(60); } catch (error) {}
+          }
+          go("hospital");
+        }, 1400);
+      }
+
+      function selectHospital(id) {
+        state.hospital = hospitals.find(function (item) { return item.id === id; });
+        if (!state.hospital) return;
+        go("department");
+      }
+
+      function selectDepartment(id) {
+        state.department = departments.find(function (item) { return item.id === id; });
+        if (!state.department) return;
+        state.option = null;
+        buildAppointmentOptions();
+        go("appointment");
+      }
+
+      function selectAppointment(id) {
+        state.option = state.options.find(function (item) { return item.id === id; });
+        if (!state.option) return;
+        go("confirm");
+      }
+
+      function confirmAppointment() {
+        go("success");
+      }
+
+      function showToast(message, duration) {
+        window.clearTimeout(toastTimer);
+        toastText.textContent = message;
+        toast.classList.add("is-visible");
+        liveRegion.textContent = message;
+        toastTimer = window.setTimeout(function () {
+          toast.classList.remove("is-visible");
+        }, duration || 3000);
+      }
+
+      function chooseVoice() {
+        if (!window.speechSynthesis) return null;
+        var voices = window.speechSynthesis.getVoices();
+        return voices.find(function (voice) { return /^tr[-_]/i.test(voice.lang); }) ||
+          voices.find(function (voice) { return /^tr/i.test(voice.lang); }) ||
+          null;
+      }
+
+      function clearAutoListenTimer() {
+        window.clearTimeout(autoListenTimer);
+        autoListenTimer = 0;
+      }
+
+      function scheduleAutoListen(delay, sequence, stage) {
+        clearAutoListenTimer();
+        if (!state.autoListen || !state.interacted || state.autoBlocked) return;
+        autoListenTimer = window.setTimeout(function () {
+          autoListenTimer = 0;
+          if (
+            sequence !== speechSequence ||
+            stage !== state.stage ||
+            !state.autoListen ||
+            !state.interacted ||
+            state.autoBlocked
+          ) return;
+          startListening("auto");
+        }, delay);
+      }
+
+      function cancelSpeech() {
+        clearAutoListenTimer();
+        speechSequence += 1;
+        if (window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (error) {}
+        }
+      }
+
+      function say(text, options) {
+        var settings = options || {};
+        var auto = Boolean(settings.auto);
+        window.clearTimeout(renderPromptTimer);
+        renderPromptTimer = 0;
+        if (!settings.preservePrompt) state.lastPrompt = text;
+        updateControls();
+        clearAutoListenTimer();
+        stopListening(true);
+        speechSequence += 1;
+        var sequence = speechSequence;
+        var stage = state.stage;
+
+        if (!state.sound) {
+          if (auto) scheduleAutoListen(350, sequence, stage);
+          return;
+        }
+
+        if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
+          showToast("Sesli okuma bu tarayıcıda kullanılamıyor. Görsel kartlarla devam edebilirsiniz.", 4300);
+          if (auto) scheduleAutoListen(500, sequence, stage);
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          var utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "tr-TR";
+          utterance.rate = 0.84;
+          utterance.pitch = 1;
+          utterance.volume = 1;
+          var voice = chooseVoice();
+          if (voice) utterance.voice = voice;
+          utterance.onend = function () {
+            if (sequence !== speechSequence) return;
+            if (auto) scheduleAutoListen(380, sequence, stage);
+          };
+          utterance.onerror = function () {
+            if (sequence !== speechSequence) return;
+            showToast("Sesli okuma tamamlanamadı. Görsel kartlarla devam edebilirsiniz.", 3700);
+            if (auto) scheduleAutoListen(500, sequence, stage);
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (error) {
+          showToast("Sesli okuma başlatılamadı. Görsel kartlarla devam edebilirsiniz.", 4000);
+          if (auto) scheduleAutoListen(500, sequence, stage);
+        }
+      }
+
+      function recognitionConstructor() {
+        return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      }
+
+      function startListening(mode) {
+        state.interacted = true;
+        window.clearTimeout(renderPromptTimer);
+        renderPromptTimer = 0;
+        var Recognition = recognitionConstructor();
+        recognitionMode = mode || "manual";
+        clearAutoListenTimer();
+
+        if (recognitionActive || recognitionStarting || recognition) {
+          if (recognitionMode === "manual") stopListening(false);
+          return;
+        }
+
+        if (!Recognition) {
+          state.autoBlocked = true;
+          state.autoListen = false;
+          updateControls();
+          showMicError(
+            "🎙️",
+            "Ses tanıma desteklenmiyor",
+            "Bu tarayıcı konuşmayı yazıya çeviremiyor. Büyük görsel kartlara dokunarak bütün işlemleri tamamlayabilirsiniz.",
+            false
+          );
+          return;
+        }
+
+        cancelSpeech();
+        window.clearTimeout(recognitionCommandTimer);
+        recognitionHandled = false;
+        recognitionError = false;
+        heardText.textContent = "Konuşabilirsiniz…";
+        recognitionStarting = true;
+        var session = ++recognitionSession;
+
+        try {
+          var activeRecognition = new Recognition();
+          recognition = activeRecognition;
+          activeRecognition.lang = "tr-TR";
+          activeRecognition.continuous = false;
+          activeRecognition.interimResults = true;
+          activeRecognition.maxAlternatives = 3;
+
+          activeRecognition.onstart = function () {
+            if (session !== recognitionSession) return;
+            window.clearTimeout(recognitionStartTimeout);
+            recognitionStarting = false;
+            recognitionActive = true;
+            state.autoBlocked = false;
+            listeningOverlay.classList.add("is-visible");
+            updateControls();
+            recognitionTimeout = window.setTimeout(function () {
+              if (session !== recognitionSession || recognitionHandled) return;
+              recognitionError = true;
+              try { activeRecognition.abort(); } catch (error) {}
+              showMicError(
+                "👂",
+                "Sesinizi duyamadım",
+                "Dinleme süresi doldu. Yeniden deneyebilir veya görsel kartlarla devam edebilirsiniz.",
+                true
+              );
+            }, 9000);
+          };
+
+          activeRecognition.onresult = function (event) {
+            if (session !== recognitionSession) return;
+            var interim = "";
+            var finalText = "";
+            for (var i = event.resultIndex; i < event.results.length; i += 1) {
+              if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
+              else interim += event.results[i][0].transcript;
+            }
+            heardText.textContent = finalText || interim || "Sizi dinliyorum…";
+            if (finalText && !recognitionHandled) {
+              recognitionHandled = true;
+              window.clearTimeout(recognitionTimeout);
+              stopListening(true);
+              recognitionCommandTimer = window.setTimeout(function () {
+                handleVoiceCommand(finalText);
+              }, 220);
+            }
+          };
+
+          activeRecognition.onerror = function (event) {
+            if (session !== recognitionSession) return;
+            recognitionStarting = false;
+            recognitionActive = false;
+            recognitionError = true;
+            window.clearTimeout(recognitionStartTimeout);
+            window.clearTimeout(recognitionTimeout);
+            var code = event && event.error ? event.error : "unknown";
+            handleRecognitionError(code);
+          };
+
+          activeRecognition.onend = function () {
+            if (session !== recognitionSession) return;
+            window.clearTimeout(recognitionStartTimeout);
+            window.clearTimeout(recognitionTimeout);
+            recognitionStarting = false;
+            recognitionActive = false;
+            listeningOverlay.classList.remove("is-visible");
+            updateControls();
+            recognition = null;
+            if (!recognitionHandled && !recognitionError) {
+              showMicError(
+                "👂",
+                "Sesinizi duyamadım",
+                "Mikrofona biraz daha yakın konuşun veya görsel kartlardan birine dokunun.",
+                true
+              );
+            }
+          };
+
+          activeRecognition.start();
+          recognitionStartTimeout = window.setTimeout(function () {
+            if (session !== recognitionSession || !recognitionStarting) return;
+            recognitionError = true;
+            try { activeRecognition.abort(); } catch (error) {}
+            showMicError(
+              "🎙️",
+              "Mikrofon yanıt vermedi",
+              "Mikrofon başlatılamadı. Yeniden deneyebilir veya görsel kartlarla devam edebilirsiniz.",
+              true
+            );
+          }, 15000);
+        } catch (error) {
+          recognition = null;
+          recognitionStarting = false;
+          recognitionActive = false;
+          listeningOverlay.classList.remove("is-visible");
+          updateControls();
+          showMicError(
+            "⚠️",
+            "Mikrofon başlatılamadı",
+            "Mikrofon şu anda kullanılamıyor. Görsel kartlarla devam edebilirsiniz.",
+            true
+          );
+        }
+      }
+
+      function stopListening(silent) {
+        clearAutoListenTimer();
+        window.clearTimeout(recognitionStartTimeout);
+        window.clearTimeout(recognitionTimeout);
+        window.clearTimeout(recognitionCommandTimer);
+        var activeRecognition = recognition;
+        recognitionSession += 1;
+        recognition = null;
+        recognitionStarting = false;
+        recognitionActive = false;
+        listeningOverlay.classList.remove("is-visible");
+        if (activeRecognition) {
+          try { activeRecognition.abort(); } catch (error) {}
+        }
+        if (!silent) showToast("Dinleme durduruldu", 1800);
+        updateControls();
+      }
+
+      function handleRecognitionError(code) {
+        recognitionActive = false;
+        listeningOverlay.classList.remove("is-visible");
+        updateControls();
+
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          state.autoBlocked = true;
+          state.autoListen = false;
+          updateControls();
+          return showMicError(
+            "🔒",
+            "Mikrofon izni kapalı",
+            "Görsel kartlarla devam edebilirsiniz. Sesli seçim için tarayıcıdan mikrofon izni verin.",
+            true
+          );
+        }
+        if (code === "audio-capture") {
+          state.autoBlocked = true;
+          state.autoListen = false;
+          updateControls();
+          return showMicError(
+            "🎙️",
+            "Mikrofon bulunamadı",
+            "Cihaz mikrofonuna ulaşılamadı. Görsel kartlarla devam edebilirsiniz.",
+            false
+          );
+        }
+        if (code === "no-speech") {
+          return showMicError(
+            "👂",
+            "Sesinizi duyamadım",
+            "Biraz daha yüksek ve yavaş konuşun veya görsel kartlardan birine dokunun.",
+            true
+          );
+        }
+        if (code === "network") {
+          state.autoBlocked = true;
+          state.autoListen = false;
+          updateControls();
+          return showMicError(
+            "📶",
+            "Ses tanıma hizmetine ulaşılamadı",
+            "Sesli seçim şu anda kullanılamıyor. Görsel kartlarla bütün işlemleri tamamlayabilirsiniz.",
+            true
+          );
+        }
+        if (code === "language-not-supported") {
+          state.autoBlocked = true;
+          state.autoListen = false;
+          updateControls();
+          return showMicError(
+            "🗣️",
+            "Türkçe ses tanıma kullanılamıyor",
+            "Bu cihazdaki tarayıcı Türkçe ses tanımayı desteklemiyor. Görsel kartlarla devam edebilirsiniz.",
+            false
+          );
+        }
+        if (code === "aborted") return;
+        showMicError(
+          "⚠️",
+          "Sesli seçim tamamlanamadı",
+          "Mikrofonu yeniden deneyebilir veya görsel kartlarla devam edebilirsiniz.",
+          true
+        );
+      }
+
+      function showMicError(icon, title, message, canRetry) {
+        stopListening(true);
+        errorIcon.textContent = icon;
+        errorTitle.textContent = title;
+        errorMessage.textContent = message;
+        retryMicButton.hidden = !canRetry;
+        retryAfterDialog = canRetry;
+        if (typeof errorDialog.showModal === "function") {
+          if (!errorDialog.open) errorDialog.showModal();
+        } else {
+          showToast(title + ". " + message, 6000);
+        }
+        liveRegion.textContent = title + ". " + message;
+        say(title + ". " + message, { auto: false, preservePrompt: true });
+      }
+
+      function closeError() {
+        if (errorDialog.open) errorDialog.close();
+      }
+
+      function findByAliases(items, spoken) {
+        var normalized = normalize(spoken);
+        return items.find(function (item) {
+          return item.aliases.some(function (alias) {
+            return normalized.indexOf(normalize(alias)) !== -1;
+          });
+        }) || null;
+      }
+
+      function handleVoiceCommand(transcript) {
+        var spoken = normalize(transcript);
+        showToast("Duydum: " + transcript, 2600);
+
+        var cancelNegated = /(^|\s)iptal (etme|etmem|istemiyorum)($|\s)/.test(spoken);
+        var cancelRequested =
+          spoken === "iptal" ||
+          /(^|\s)iptal et($|\s)/.test(spoken) ||
+          /(^|\s)iptal etmek istiyorum($|\s)/.test(spoken) ||
+          /(^|\s)randevuyu iptal($|\s)/.test(spoken);
+        if (
+          spoken.indexOf("ana ekran") !== -1 ||
+          spoken.indexOf("bastan") !== -1 ||
+          (cancelRequested && !cancelNegated)
+        ) {
+          return goHome();
+        }
+        if (spoken === "geri" || spoken.indexOf("geri don") !== -1) {
+          return goBack();
+        }
+        if (spoken.indexOf("tekrar") !== -1 || spoken.indexOf("yeniden oku") !== -1) {
+          return say(state.lastPrompt || currentPrompt(), { auto: true });
+        }
+
+        if (state.stage === "home") {
+          if (/basla|tamam|randevu/.test(spoken)) {
+            state.interacted = true;
+            var fingerprintButton = screen.querySelector('[data-action="fingerprint"]');
+            if (fingerprintButton) return beginFingerprint(fingerprintButton);
+            return go("hospital");
+          }
+        }
+
+        if (state.stage === "hospital") {
+          var hospital = findByAliases(hospitals, spoken);
+          if (hospital) return selectHospital(hospital.id);
+        }
+
+        if (state.stage === "department") {
+          var department = findByAliases(departments, spoken);
+          if (department) return selectDepartment(department.id);
+        }
+
+        if (state.stage === "appointment") {
+          var spokenDigits = spoken.replace(/\D/g, "");
+          var timeMatch = state.options.find(function (option) {
+            var timeDigits = option.time.replace(/\D/g, "");
+            return (spokenDigits.length >= 4 && spokenDigits.indexOf(timeDigits) !== -1) ||
+              spoken.indexOf(normalize(formatDay(option.date))) !== -1;
+          });
+          if (timeMatch) return selectAppointment(timeMatch.id);
+
+          var ordinal = spoken.replace(/[.:]/g, " ").replace(/\s+/g, " ").trim();
+          if (ordinal === "1" || ordinal === "1 secenek" || /(^|\s)(birinci|ilk)(\s+secenek)?($|\s)/.test(ordinal)) {
+            return selectAppointment(state.options[0].id);
+          }
+          if (ordinal === "2" || ordinal === "2 secenek" || /(^|\s)ikinci(\s+secenek)?($|\s)/.test(ordinal)) {
+            return selectAppointment(state.options[1].id);
+          }
+          if (ordinal === "3" || ordinal === "3 secenek" || /(^|\s)ucuncu(\s+secenek)?($|\s)/.test(ordinal)) {
+            return selectAppointment(state.options[2].id);
+          }
+        }
+
+        if (state.stage === "confirm") {
+          if (
+            /(^|\s)(hayir|onaylamiyorum|onaylamam|onaylama|degistir|baska|vazgectim|olmaz)(\s|$)/.test(spoken) ||
+            spoken.indexOf("tamam degil") !== -1
+          ) {
+            return go("appointment");
+          }
+          if (
+            /(^|\s)(evet|onayliyorum|onayla|tamam|olur)(\s|$)/.test(spoken) ||
+            spoken.indexOf("onaylamak istiyorum") !== -1
+          ) {
+            return confirmAppointment();
+          }
+        }
+
+        if (state.stage === "success") {
+          if (/yeni|baska|bastan|randevu/.test(spoken)) return goHome();
+        }
+
+        say("Sizi anlayamadım. Lütfen tekrar söyleyin veya görsel kartlardan birine dokunun.", { auto: state.autoListen });
+        showToast("Seçiminizi anlayamadım. Kartlardan birine dokunabilirsiniz.", 4200);
+      }
+
+      screen.addEventListener("click", function (event) {
+        var target = event.target.closest("[data-action]");
+        if (!target) return;
+        state.interacted = true;
+        var action = target.getAttribute("data-action");
+        var id = target.getAttribute("data-id");
+
+        if (action === "fingerprint") beginFingerprint(target);
+        if (action === "select-hospital") selectHospital(id);
+        if (action === "select-department") selectDepartment(id);
+        if (action === "select-appointment") selectAppointment(id);
+        if (action === "confirm") confirmAppointment();
+        if (action === "change") go("appointment");
+        if (action === "new-appointment") goHome();
+      });
+
+      homeButton.addEventListener("click", function () {
+        state.interacted = true;
+        goHome();
+      });
+
+      backButton.addEventListener("click", function () {
+        state.interacted = true;
+        goBack();
+      });
+
+      repeatButton.addEventListener("click", function () {
+        state.interacted = true;
+        say(state.lastPrompt || currentPrompt(), { auto: true });
+      });
+
+      micButton.addEventListener("click", function () {
+        state.interacted = true;
+        if (recognitionActive || recognitionStarting || recognition) stopListening(false);
+        else startListening("manual");
+      });
+
+      stopListeningButton.addEventListener("click", function () {
+        stopListening(false);
+      });
+
+      soundToggle.addEventListener("click", function () {
+        state.interacted = true;
+        state.sound = !state.sound;
+        if (!state.sound) cancelSpeech();
+        updateControls();
+        showToast(state.sound ? "Sesli yönlendirme açıldı" : "Sesli yönlendirme kapatıldı", 2200);
+        if (state.sound) say(currentPrompt(), { auto: false });
+      });
+
+      autoToggle.addEventListener("click", function () {
+        state.interacted = true;
+        state.autoListen = !state.autoListen;
+        state.autoBlocked = false;
+        if (!state.autoListen) stopListening(true);
+        updateControls();
+        showToast(state.autoListen ? "Otomatik dinleme açıldı" : "Otomatik dinleme kapatıldı", 2400);
+        if (state.autoListen) {
+          say(currentPrompt(), { auto: state.stage !== "home" && state.stage !== "success" });
+        }
+      });
+
+      closeErrorButton.addEventListener("click", function () {
+        retryAfterDialog = false;
+        closeError();
+      });
+
+      retryMicButton.addEventListener("click", function () {
+        var shouldRetry = retryAfterDialog;
+        closeError();
+        retryAfterDialog = false;
+        if (shouldRetry) startListening("manual");
+      });
+
+      errorDialog.addEventListener("cancel", function () {
+        retryAfterDialog = false;
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          stopListening(true);
+          cancelSpeech();
+        }
+      });
+
+      window.addEventListener("beforeunload", function () {
+        stopListening(true);
+        cancelSpeech();
+      });
+
+      if (window.speechSynthesis) {
+        window.speechSynthesis.addEventListener("voiceschanged", function () {
+          chooseVoice();
+        }, { once: true });
+      }
+
+      render({ speak: false, focus: false });
+      state.lastPrompt = currentPrompt();
+      updateControls();
+
+      renderPromptTimer = window.setTimeout(function () {
+        renderPromptTimer = 0;
+        if (state.stage === "home" && state.sound) {
+          say(currentPrompt(), { auto: false });
+        }
+      }, 500);
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

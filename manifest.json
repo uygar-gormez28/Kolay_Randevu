@@ -1,0 +1,19 @@
+{
+  "name": "Kolay Randevu",
+  "short_name": "Kolay Randevu",
+  "description": "Sağlığa Bir Ses Kadar Yakın — Sesli yönlendirme ve sesli komut destekli hastane randevu uygulaması",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f9fb",
+  "theme_color": "#087f78",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
