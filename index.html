@@ -1187,6 +1187,10 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="installButton" class="compact-control" type="button" hidden aria-label="Uygulamayı yükle">
+          <span class="compact-icon" aria-hidden="true">📲</span>
+          <span class="control-label">Yükle</span>
+        </button>
         <button id="soundToggle" class="compact-control" type="button" aria-pressed="true" aria-label="Sesli yönlendirmeyi kapat">
           <span class="compact-icon" aria-hidden="true">🔊</span>
           <span class="control-label">Ses açık</span>
@@ -2345,6 +2349,32 @@
         navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
+
+    (function () {
+      var deferredPrompt = null;
+      var installButton = document.getElementById("installButton");
+      if (!installButton) return;
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () {
+          deferredPrompt = null;
+          installButton.hidden = true;
+        });
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        installButton.hidden = true;
+      });
+    })();
   </script>
 </body>
 </html>
