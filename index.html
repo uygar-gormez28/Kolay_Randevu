@@ -1191,6 +1191,16 @@
     display: grid;
     place-items: center;
   }
+  @media (min-width: 960px) {
+    .app-shell {
+      max-width: 960px;
+      margin: 16px auto;
+      min-height: calc(100dvh - 32px);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(18, 48, 74, 0.12);
+      overflow: hidden;
+    }
+  }
   </style>
 </head>
 <body>
@@ -2453,6 +2463,8 @@
       continueBtn.addEventListener("click", function () {
         stopEntrySpeech();
         entryDialog.close();
+        var repeatBtn = document.getElementById("repeatButton");
+        if (repeatBtn) repeatBtn.click();
       });
 
       downloadBtn.addEventListener("click", function () {

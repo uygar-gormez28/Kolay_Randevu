@@ -1,4 +1,4 @@
-const CACHE_NAME = "kolay-randevu-v8";
+const CACHE_NAME = "kolay-randevu-v9";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon.svg"];
 
 self.addEventListener("install", function (event) {
