@@ -2397,16 +2397,20 @@
       var downloadBtn = document.getElementById("downloadAppButton");
       var entryMessage = document.getElementById("entryMessage");
       var entrySoundBtn = document.getElementById("entrySoundButton");
-      var entrySoundOn = true;
+      var entrySpoken = false;
       var entryText = "Kolay Randevu. Uygulamayı cihazınıza indirmek için sağdaki yeşil kutuya, tarayıcıdan devam etmek için soldaki mavi kutuya dokunun.";
 
       function speakEntry() {
-        if (!entrySoundOn || !("speechSynthesis" in window)) return;
+        if (!("speechSynthesis" in window)) return;
         try {
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(entryText);
           u.lang = "tr-TR";
           u.rate = 0.88;
+          var voices = window.speechSynthesis.getVoices();
+          var trVoice = voices.find(function (v) { return /^tr/i.test(v.lang); });
+          if (trVoice) u.voice = trVoice;
+          u.onstart = function () { entrySpoken = true; };
           window.speechSynthesis.speak(u);
         } catch (e) {}
       }
@@ -2431,20 +2435,17 @@
         if (typeof entryDialog.showModal === "function" && !entryDialog.open) {
           entryDialog.showModal();
           speakEntry();
+          if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = function () {
+              if (!entrySpoken && entryDialog.open) speakEntry();
+            };
+          }
         }
       });
 
       if (entrySoundBtn) {
         entrySoundBtn.addEventListener("click", function () {
-          entrySoundOn = !entrySoundOn;
-          entrySoundBtn.textContent = entrySoundOn ? "🔊" : "🔇";
-          entrySoundBtn.setAttribute("aria-pressed", String(entrySoundOn));
-          entrySoundBtn.setAttribute("aria-label", entrySoundOn ? "Sesi kapat" : "Sesi aç");
-          if (entrySoundOn) {
-            speakEntry();
-          } else {
-            stopEntrySpeech();
-          }
+          speakEntry();
         });
       }
 
