@@ -1191,56 +1191,98 @@
     display: grid;
     place-items: center;
   }
-  .header-back-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    border: none;
-    background: transparent;
-    color: var(--ink);
-    font-size: 22px;
-    font-weight: 700;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    padding: 0;
+  .app-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
-  .header-back-btn:hover {
-    background: #eef5f8;
-  }
-  .header-actions .dock-button {
-    padding: 8px 12px;
+  .header-actions .dock-button,
+  .header-actions .compact-control {
+    padding: 6px 10px;
     border: none;
     box-shadow: none;
     background: transparent;
-    min-height: 40px;
+    min-height: 36px;
+    font-size: 13px;
+    gap: 6px;
   }
-  .header-actions .dock-button:hover {
+  .header-actions .dock-button:hover,
+  .header-actions .compact-control:hover {
     background: #eef5f8;
   }
   .header-actions .dock-button.mic-button {
     background: var(--brand);
     color: #fff;
-    padding: 8px 14px;
-    border-radius: 12px;
+    padding: 6px 12px;
+    border-radius: 10px;
   }
-  .header-actions .compact-control {
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    padding: 8px 10px;
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px !important;
+    min-height: 0 !important;
+    gap: 8px;
+    border-top: 1px solid #e4edf2;
+    background: #ffffff;
   }
-  .header-actions .compact-control:hover {
-    background: #eef5f8;
+  .progress-step {
+    flex: 0 0 auto !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    opacity: 0.5;
+  }
+  .progress-step.is-active,
+  .progress-step.is-done {
+    opacity: 1;
+  }
+  .progress-step .step-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    background: #eef3f6;
+  }
+  .progress-step.is-active .step-icon {
+    background: #2463d4;
+    color: #fff;
+  }
+  .progress-step.is-done .step-icon {
+    background: #087f78;
+    color: #fff;
+  }
+  .progress-step .step-label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .progress-step:not(:last-child)::after {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 2px;
+    background: #d7e4ec;
+    margin-left: 8px;
+  }
+  .progress-step.is-done:not(:last-child)::after {
+    background: #087f78;
   }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <button id="backButton" class="header-back-btn" type="button" aria-label="Geri">←</button>
-        <div class="brand" aria-label="Kolay Randevu, Sağlığa Bir Ses Kadar Yakın">
+      <div class="brand" aria-label="Kolay Randevu, Sağlığa Bir Ses Kadar Yakın">
         <svg class="brand-mark" viewBox="0 0 80 80" role="img" aria-labelledby="logoTitle logoDesc">
           <title id="logoTitle">Kolay Randevu logosu</title>
           <desc id="logoDesc">Kalp, sağlık artısı ve ses dalgalarından oluşan yeşil mavi logo</desc>
@@ -1260,8 +1302,10 @@
           <span class="brand-tagline">Sağlığa Bir Ses Kadar Yakın</span>
         </div>
       </div>
-      </div>
       <div class="header-actions">
+        <button id="backButton" class="dock-button" type="button" aria-label="Geri">
+          <span class="dock-icon" aria-hidden="true">←</span><span class="dock-label">Geri</span>
+        </button>
         <button id="homeButton" class="dock-button" type="button">
           <span class="dock-icon" aria-hidden="true">🏠</span><span class="dock-label">Ana ekran</span>
         </button>
