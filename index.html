@@ -1191,22 +1191,56 @@
     display: grid;
     place-items: center;
   }
-  @media (min-width: 960px) {
-    .app-shell {
-      max-width: 960px;
-      margin: 16px auto;
-      min-height: calc(100dvh - 32px);
-      border-radius: 24px;
-      box-shadow: 0 20px 50px rgba(18, 48, 74, 0.12);
-      overflow: hidden;
-    }
+  .header-back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .header-back-btn:hover {
+    background: #eef5f8;
+  }
+  .header-actions .dock-button {
+    padding: 8px 12px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    min-height: 40px;
+  }
+  .header-actions .dock-button:hover {
+    background: #eef5f8;
+  }
+  .header-actions .dock-button.mic-button {
+    background: var(--brand);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+  .header-actions .compact-control {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 8px 10px;
+  }
+  .header-actions .compact-control:hover {
+    background: #eef5f8;
   }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div class="brand" aria-label="Kolay Randevu, Sağlığa Bir Ses Kadar Yakın">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button id="backButton" class="header-back-btn" type="button" aria-label="Geri">←</button>
+        <div class="brand" aria-label="Kolay Randevu, Sağlığa Bir Ses Kadar Yakın">
         <svg class="brand-mark" viewBox="0 0 80 80" role="img" aria-labelledby="logoTitle logoDesc">
           <title id="logoTitle">Kolay Randevu logosu</title>
           <desc id="logoDesc">Kalp, sağlık artısı ve ses dalgalarından oluşan yeşil mavi logo</desc>
@@ -1226,7 +1260,17 @@
           <span class="brand-tagline">Sağlığa Bir Ses Kadar Yakın</span>
         </div>
       </div>
+      </div>
       <div class="header-actions">
+        <button id="homeButton" class="dock-button" type="button">
+          <span class="dock-icon" aria-hidden="true">🏠</span><span class="dock-label">Ana ekran</span>
+        </button>
+        <button id="repeatButton" class="dock-button" type="button">
+          <span class="dock-icon" aria-hidden="true">🔊</span><span class="dock-label">Tekrar dinle</span>
+        </button>
+        <button id="micButton" class="dock-button mic-button" type="button" aria-pressed="false">
+          <span class="dock-icon" aria-hidden="true">🎙️</span><span class="dock-label">Konuş</span>
+        </button>
         <button id="soundToggle" class="compact-control" type="button" aria-pressed="true" aria-label="Sesli yönlendirmeyi kapat">
           <span class="compact-icon" aria-hidden="true">🔊</span>
           <span class="control-label">Ses açık</span>
@@ -1238,6 +1282,8 @@
       </div>
     </header>
 
+    <main id="screen" tabindex="-1"></main>
+
     <nav class="progress" aria-label="Randevu adımları">
       <div class="progress-step" data-step="home"><span class="step-icon" aria-hidden="true">☝️</span><span class="step-label">Başlangıç</span></div>
       <div class="progress-step" data-step="hospital"><span class="step-icon" aria-hidden="true">🏥</span><span class="step-label">Hastane</span></div>
@@ -1245,23 +1291,6 @@
       <div class="progress-step" data-step="appointment"><span class="step-icon" aria-hidden="true">📅</span><span class="step-label">Randevu</span></div>
       <div class="progress-step" data-step="success"><span class="step-icon" aria-hidden="true">✓</span><span class="step-label">Tamamlandı</span></div>
     </nav>
-
-    <main id="screen" tabindex="-1"></main>
-
-    <footer class="control-dock" aria-label="Hızlı işlemler">
-      <button id="homeButton" class="dock-button" type="button">
-        <span class="dock-icon" aria-hidden="true">🏠</span><span class="dock-label">Ana ekran</span>
-      </button>
-      <button id="backButton" class="dock-button" type="button">
-        <span class="dock-icon" aria-hidden="true">◫</span><span class="dock-label">Geri</span>
-      </button>
-      <button id="repeatButton" class="dock-button" type="button">
-        <span class="dock-icon" aria-hidden="true">🔊</span><span class="dock-label">Tekrar dinle</span>
-      </button>
-      <button id="micButton" class="dock-button mic-button" type="button" aria-pressed="false">
-        <span class="dock-icon" aria-hidden="true">🎙️</span><span class="dock-label">Konuş</span>
-      </button>
-    </footer>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
