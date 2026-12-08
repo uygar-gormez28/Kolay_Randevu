@@ -1167,7 +1167,8 @@
   #entryDialog {
     position: relative;
   }
-  #entryDialog .dialog-button:focus {
+  #entryDialog .dialog-button:focus,
+  .entry-sound-btn:focus {
     outline: none;
     box-shadow: none;
   }
@@ -1290,8 +1291,8 @@
       <h2 id="entryTitle">Kolay Randevu</h2>
       <p id="entryMessage">Uygulamayı cihazınıza indirmek için <strong>sağdaki yeşil</strong> kutuya, tarayıcıdan devam etmek için <strong>soldaki mavi</strong> kutuya dokunun.</p>
       <div class="dialog-actions">
-        <button id="continueBrowserButton" class="dialog-button" type="button">🌐 Tarayıcıdan Devam Et</button>
-        <button id="downloadAppButton" class="dialog-button primary" type="button">📲 Cihazınıza İndirin</button>
+        <button id="continueBrowserButton" class="dialog-button" type="button">Tarayıcıdan Devam Et</button>
+        <button id="downloadAppButton" class="dialog-button primary" type="button">Cihazınıza İndirin</button>
       </div>
     </div>
   </dialog>
