@@ -1161,6 +1161,9 @@
         transition-duration: .01ms !important;
       }
     }
+  #entryDialog::backdrop {
+    background: linear-gradient(135deg, #13a89d 0%, #1760c7 100%);
+  }
   </style>
 </head>
 <body>
@@ -1256,9 +1259,9 @@
 
   <dialog id="entryDialog" aria-labelledby="entryTitle">
     <div class="error-content">
-      <div class="error-icon" aria-hidden="true">📲</div>
+      <img src="icon.svg" alt="Kolay Randevu logosu" style="width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 4px; display: block;">
       <h2 id="entryTitle">Kolay Randevu</h2>
-      <p id="entryMessage">Uygulamayı cihazınıza indirebilir veya tarayıcıdan devam edebilirsiniz.</p>
+      <p id="entryMessage">Uygulamayı cihazınıza kurmak için <strong>yeşil &ldquo;Cihazınıza İndirin&rdquo;</strong> kutusuna, web üzerinden kullanmak için <strong>&ldquo;Tarayıcıdan Devam Et&rdquo;</strong> kutusuna basabilirsiniz.</p>
       <div class="dialog-actions">
         <button id="continueBrowserButton" class="dialog-button" type="button">Tarayıcıdan Devam Et</button>
         <button id="downloadAppButton" class="dialog-button primary" type="button">Cihazınıza İndirin</button>
@@ -1852,6 +1855,8 @@
       }
 
       function say(text, options) {
+        var entryDialogEl = document.getElementById("entryDialog");
+        if (entryDialogEl && entryDialogEl.open) return;
         var settings = options || {};
         var auto = Boolean(settings.auto);
         window.clearTimeout(renderPromptTimer);
@@ -2378,6 +2383,9 @@
       window.addEventListener("load", function () {
         if (typeof entryDialog.showModal === "function" && !entryDialog.open) {
           entryDialog.showModal();
+          if (window.speechSynthesis) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
         }
       });
 
