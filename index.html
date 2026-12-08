@@ -1171,6 +1171,11 @@
     outline: none;
     box-shadow: none;
   }
+  #continueBrowserButton {
+    background: #2463d4;
+    color: #fff;
+    border-color: #2463d4;
+  }
   .entry-sound-btn {
     position: absolute;
     top: 14px;
@@ -1283,10 +1288,10 @@
     <div class="error-content">
       <img src="icon.svg" alt="Kolay Randevu logosu" style="width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 4px; display: block;">
       <h2 id="entryTitle">Kolay Randevu</h2>
-      <p id="entryMessage">Uygulamayı cihazınıza kurmak için <strong>yeşil &ldquo;Cihazınıza İndirin&rdquo;</strong> kutusuna, web üzerinden kullanmak için <strong>&ldquo;Tarayıcıdan Devam Et&rdquo;</strong> kutusuna basabilirsiniz.</p>
+      <p id="entryMessage">Uygulamayı cihazınıza indirmek için <strong>sağdaki yeşil</strong> kutuya, tarayıcıdan devam etmek için <strong>soldaki mavi</strong> kutuya dokunun.</p>
       <div class="dialog-actions">
-        <button id="continueBrowserButton" class="dialog-button" type="button">Tarayıcıdan Devam Et</button>
-        <button id="downloadAppButton" class="dialog-button primary" type="button">Cihazınıza İndirin</button>
+        <button id="continueBrowserButton" class="dialog-button" type="button">🌐 Tarayıcıdan Devam Et</button>
+        <button id="downloadAppButton" class="dialog-button primary" type="button">📲 Cihazınıza İndirin</button>
       </div>
     </div>
   </dialog>
@@ -2393,7 +2398,7 @@
       var entryMessage = document.getElementById("entryMessage");
       var entrySoundBtn = document.getElementById("entrySoundButton");
       var entrySoundOn = true;
-      var entryText = "Kolay Randevu. Uygulamayı cihazınıza kurmak için yeşil Cihazınıza İndirin kutusuna, web üzerinden kullanmak için Tarayıcıdan Devam Et kutusuna basabilirsiniz.";
+      var entryText = "Kolay Randevu. Uygulamayı cihazınıza indirmek için sağdaki yeşil kutuya, tarayıcıdan devam etmek için soldaki mavi kutuya dokunun.";
 
       function speakEntry() {
         if (!entrySoundOn || !("speechSynthesis" in window)) return;
