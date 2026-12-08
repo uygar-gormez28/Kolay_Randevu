@@ -1164,6 +1164,27 @@
   #entryDialog::backdrop {
     background: linear-gradient(135deg, #13a89d 0%, #1760c7 100%);
   }
+  #entryDialog {
+    position: relative;
+  }
+  #entryDialog .dialog-button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .entry-sound-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #d7e4ec;
+    background: #f4f9fb;
+    font-size: 20px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
   </style>
 </head>
 <body>
@@ -1258,6 +1279,7 @@
   </dialog>
 
   <dialog id="entryDialog" aria-labelledby="entryTitle">
+    <button id="entrySoundButton" class="entry-sound-btn" type="button" aria-pressed="true" aria-label="Sesi kapat">🔊</button>
     <div class="error-content">
       <img src="icon.svg" alt="Kolay Randevu logosu" style="width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 4px; display: block;">
       <h2 id="entryTitle">Kolay Randevu</h2>
@@ -2369,6 +2391,26 @@
       var continueBtn = document.getElementById("continueBrowserButton");
       var downloadBtn = document.getElementById("downloadAppButton");
       var entryMessage = document.getElementById("entryMessage");
+      var entrySoundBtn = document.getElementById("entrySoundButton");
+      var entrySoundOn = true;
+      var entryText = "Kolay Randevu. Uygulamayı cihazınıza kurmak için yeşil Cihazınıza İndirin kutusuna, web üzerinden kullanmak için Tarayıcıdan Devam Et kutusuna basabilirsiniz.";
+
+      function speakEntry() {
+        if (!entrySoundOn || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(entryText);
+          u.lang = "tr-TR";
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function stopEntrySpeech() {
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
       var isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
@@ -2383,13 +2425,26 @@
       window.addEventListener("load", function () {
         if (typeof entryDialog.showModal === "function" && !entryDialog.open) {
           entryDialog.showModal();
-          if (window.speechSynthesis) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-          }
+          speakEntry();
         }
       });
 
+      if (entrySoundBtn) {
+        entrySoundBtn.addEventListener("click", function () {
+          entrySoundOn = !entrySoundOn;
+          entrySoundBtn.textContent = entrySoundOn ? "🔊" : "🔇";
+          entrySoundBtn.setAttribute("aria-pressed", String(entrySoundOn));
+          entrySoundBtn.setAttribute("aria-label", entrySoundOn ? "Sesi kapat" : "Sesi aç");
+          if (entrySoundOn) {
+            speakEntry();
+          } else {
+            stopEntrySpeech();
+          }
+        });
+      }
+
       continueBtn.addEventListener("click", function () {
+        stopEntrySpeech();
         entryDialog.close();
       });
 
