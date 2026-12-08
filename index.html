@@ -1187,10 +1187,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="installButton" class="compact-control" type="button" hidden aria-label="Uygulamayı yükle">
-          <span class="compact-icon" aria-hidden="true">📲</span>
-          <span class="control-label">Yükle</span>
-        </button>
         <button id="soundToggle" class="compact-control" type="button" aria-pressed="true" aria-label="Sesli yönlendirmeyi kapat">
           <span class="compact-icon" aria-hidden="true">🔊</span>
           <span class="control-label">Ses açık</span>
@@ -1254,6 +1250,18 @@
       <div class="dialog-actions">
         <button id="closeErrorButton" class="dialog-button" type="button">Kartlarla devam et</button>
         <button id="retryMicButton" class="dialog-button primary" type="button">Mikrofonu yeniden dene</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="entryDialog" aria-labelledby="entryTitle">
+    <div class="error-content">
+      <div class="error-icon" aria-hidden="true">📲</div>
+      <h2 id="entryTitle">Kolay Randevu</h2>
+      <p id="entryMessage">Uygulamayı cihazınıza indirebilir veya tarayıcıdan devam edebilirsiniz.</p>
+      <div class="dialog-actions">
+        <button id="continueBrowserButton" class="dialog-button" type="button">Tarayıcıdan Devam Et</button>
+        <button id="downloadAppButton" class="dialog-button primary" type="button">Cihazınıza İndirin</button>
       </div>
     </div>
   </dialog>
@@ -2352,27 +2360,49 @@
 
     (function () {
       var deferredPrompt = null;
-      var installButton = document.getElementById("installButton");
-      if (!installButton) return;
+      var entryDialog = document.getElementById("entryDialog");
+      var continueBtn = document.getElementById("continueBrowserButton");
+      var downloadBtn = document.getElementById("downloadAppButton");
+      var entryMessage = document.getElementById("entryMessage");
+      var isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      if (!entryDialog || isStandalone) return;
 
       window.addEventListener("beforeinstallprompt", function (e) {
         e.preventDefault();
         deferredPrompt = e;
-        installButton.hidden = false;
       });
 
-      installButton.addEventListener("click", function () {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.finally(function () {
-          deferredPrompt = null;
-          installButton.hidden = true;
-        });
+      window.addEventListener("load", function () {
+        if (typeof entryDialog.showModal === "function" && !entryDialog.open) {
+          entryDialog.showModal();
+        }
+      });
+
+      continueBtn.addEventListener("click", function () {
+        entryDialog.close();
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            entryDialog.close();
+          });
+          return;
+        }
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        entryMessage.textContent = isIOS
+          ? "iPhone/iPad'de Safari'den Paylaş butonuna basıp 'Ana Ekrana Ekle'yi seçin."
+          : "Chrome sağ üst menüden (⋮) 'Uygulamayı yükle' veya 'Ana ekrana ekle'ye dokunun.";
       });
 
       window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
-        installButton.hidden = true;
+        if (entryDialog.open) entryDialog.close();
       });
     })();
   </script>
